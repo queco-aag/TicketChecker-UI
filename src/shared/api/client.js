@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getToken, removeSession } from '../auth/authStorage';
 
 // Llamar directamente al backend (requiere CORS habilitado en el backend)
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8090/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888/api/v1';
 const API_TIMEOUT = Number(import.meta.env.VITE_API_TIMEOUT) || 30000;
 
 const api = axios.create({
@@ -13,7 +13,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     if (config.requiresAuth) {
-      const token = getToken();
+      const token = getToken();0421
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
