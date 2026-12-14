@@ -638,6 +638,119 @@ a {
   font-weight: 600 !important;
 }
 
+.public-prizes-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.public-prizes-dialog {
+  display: grid;
+  gap: 1rem;
+}
+
+.public-prizes-intro {
+  margin: 0;
+  color: #64748b;
+}
+
+.public-prizes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.public-prize-card {
+  overflow: hidden;
+  border: 1px solid var(--brand-border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.public-prize-image {
+  display: flex;
+  min-height: 170px;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-muted);
+  color: #94a3b8;
+}
+
+.public-prize-image img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.public-prize-image .pi {
+  font-size: 2rem;
+}
+
+.public-prize-content {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+}
+
+.public-prize-content h3,
+.public-prize-content p {
+  margin: 0;
+}
+
+.public-prize-content h3 {
+  font-size: 1.05rem;
+}
+
+.public-prize-content p {
+  color: #64748b;
+  white-space: pre-line;
+}
+
+.public-prize-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.public-prize-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.6rem;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.public-prize-status.is-sent {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.public-prize-status.is-not-sent,
+.public-prize-status.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.public-prizes-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 4rem;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: #475569;
+  text-align: center;
+}
+
+.public-prizes-error {
+  color: #b91c1c;
+}
+
 /* ====================================
    LOGIN DIALOG
    ==================================== */

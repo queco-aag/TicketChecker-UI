@@ -13,9 +13,9 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     if (config.requiresAuth) {
-      const token = getToken();0421
+      const token = getToken();
       if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+        config.headers.Authorization = 'Bearer ' + token;
       }
     }
     return config;
@@ -50,6 +50,11 @@ export const ticketsAPI = {
 
 export const publicConfigAPI = {
   obtener: () => api.get('/public-config')
+};
+
+export const publicPrizesAPI = {
+  listar: () => api.get('/public/premios'),
+  imagenUrl: (path) => api.getUri({ url: path })
 };
 
 export const rewardsAPI = {
@@ -147,4 +152,3 @@ export const clavesAPI = {
 };
 
 export default api;
-

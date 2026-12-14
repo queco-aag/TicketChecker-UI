@@ -7,7 +7,7 @@ import { Dialog } from 'primereact/dialog';
 import { Password } from 'primereact/password';
 import { Toast } from 'primereact/toast';
 import { Divider } from 'primereact/divider';
-import { ticketsAPI, authAPI, publicConfigAPI } from '../../shared/api/client';
+import { ticketsAPI, authAPI, publicConfigAPI, publicPrizesAPI } from '../../shared/api/client';
 import { saveSession } from '../../shared/auth/authStorage';
 import papeletaImage from '../../assets/papeleta.jpeg';
 import aspadifLogo from '../../assets/aspadif.jpg';
@@ -19,6 +19,10 @@ const HomePage = () => {
   const [activeYear, setActiveYear] = useState(new Date().getFullYear());
   const [loading, setLoading] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const [showPrizesDialog, setShowPrizesDialog] = useState(false);
+  const [publicPrizes, setPublicPrizes] = useState([]);
+  const [prizesLoading, setPrizesLoading] = useState(false);
+  const [prizesError, setPrizesError] = useState('');
 
   // Estados para login
   const [username, setUsername] = useState('');
@@ -32,12 +36,43 @@ const HomePage = () => {
         if (Number.isInteger(data?.activeYear)) {
           setActiveYear(data.activeYear);
         }
-      } catch (error) {
+      } catch {
         // Si falla la carga, se mantiene el año actual local como fallback.
       }
     };
     cargarConfigPublica();
   }, []);
+
+  useEffect(() => {
+    if (!showPrizesDialog) return undefined;
+
+    let active = true;
+    const cargarPremios = async () => {
+      setPrizesLoading(true);
+      setPrizesError('');
+      try {
+        const { data } = await publicPrizesAPI.listar();
+        if (!Array.isArray(data?.premios)) {
+          throw new Error('No se pudo cargar el listado de premios.');
+        }
+        if (active) {
+          setPublicPrizes(data.premios);
+          if (Number.isInteger(data.activeYear)) {
+            setActiveYear(data.activeYear);
+          }
+        }
+      } catch (error) {
+        if (active) setPrizesError(error.message);
+      } finally {
+        if (active) setPrizesLoading(false);
+      }
+    };
+
+    cargarPremios();
+    return () => {
+      active = false;
+    };
+  }, [showPrizesDialog]);
 
   const verificarNumero = async () => {
     if (!numero.trim()) {
@@ -222,7 +257,86 @@ const HomePage = () => {
             </div>
           </div>
         </Card>
+
+        <div className="public-prizes-action">
+          <Button
+            label={`Ver premios del sorteo ${activeYear}`}
+            icon="pi pi-gift"
+            outlined
+            onClick={() => setShowPrizesDialog(true)}
+          />
+        </div>
       </div>
+
+      <Dialog
+        header={`Premios del sorteo ${activeYear}`}
+        visible={showPrizesDialog}
+        style={{ width: 'min(1000px, 94vw)' }}
+        breakpoints={{ '960px': '95vw', '640px': '100vw' }}
+        onHide={() => setShowPrizesDialog(false)}
+        modal
+      >
+        <div className="public-prizes-dialog">
+          <p className="public-prizes-intro">
+            Consulta los premios, su estado de envío y si ya tienen un número asignado.
+          </p>
+
+          {prizesLoading && (
+            <div className="public-prizes-message" role="status">
+              <i className="pi pi-spin pi-spinner" aria-hidden="true" />
+              Cargando premios...
+            </div>
+          )}
+          {prizesError && (
+            <div className="public-prizes-message public-prizes-error" role="alert">
+              <i className="pi pi-exclamation-triangle" aria-hidden="true" />
+              {prizesError}
+            </div>
+          )}
+          {!prizesLoading && !prizesError && publicPrizes.length === 0 && (
+            <div className="public-prizes-message">
+              Todavía no hay premios publicados para este sorteo.
+            </div>
+          )}
+          {!prizesLoading && !prizesError && publicPrizes.length > 0 && (
+            <div className="public-prizes-grid">
+              {publicPrizes.map((prize) => (
+                <article className="public-prize-card" key={prize.id}>
+                  <div className="public-prize-image">
+                    {prize.imagenUrl ? (
+                      <img
+                        src={publicPrizesAPI.imagenUrl(prize.imagenUrl)}
+                        alt={prize.nombre}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <i className="pi pi-image" aria-label="Sin imagen" />
+                    )}
+                  </div>
+                  <div className="public-prize-content">
+                    <h3>{prize.nombre}</h3>
+                    {prize.descripcion && <p>{prize.descripcion}</p>}
+                    <div className="public-prize-statuses">
+                      <span className={`public-prize-status ${prize.enviado ? 'is-sent' : 'is-not-sent'}`}>
+                        <i className={`pi ${prize.enviado ? 'pi-check-circle' : 'pi-clock'}`} aria-hidden="true" />
+                        {prize.enviado ? 'Enviado' : 'No enviado'}
+                      </span>
+                      <span className={`public-prize-status ${prize.tieneNumero && prize.pendienteReclamar ? 'is-pending' : ''}`}>
+                        <i className="pi pi-ticket" aria-hidden="true" />
+                        {!prize.tieneNumero
+                          ? 'Pendiente de sorteo'
+                          : prize.pendienteReclamar
+                            ? 'Pendiente de reclamar'
+                            : 'Reclamado'}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </Dialog>
 
       {/* Dialog de Login Admin */}
       <Dialog
@@ -286,4 +400,3 @@ const HomePage = () => {
 };
 
 export default HomePage;
-
