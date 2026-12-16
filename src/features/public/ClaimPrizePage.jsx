@@ -16,6 +16,7 @@ const ClaimPrizePage = () => {
   const [form, setForm] = useState({
     nombre: '',
     contacto: '',
+    codigoValidacion: '',
     direccionEnvio: '',
     comprobante: null
   });
@@ -38,9 +39,23 @@ const ClaimPrizePage = () => {
       return;
     }
 
+    const codigoValidacion = form.codigoValidacion.trim();
+    if (codigoValidacion.length < 5 || codigoValidacion.length > 12) {
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Código obligatorio',
+        detail: 'Introduce entre 5 y 12 caracteres del código impreso en el boleto.',
+        life: 3000
+      });
+      return;
+    }
+
     setLoading(true);
     try {
-      const payload = buildClaimFormData(form);
+      const payload = buildClaimFormData({
+        ...form,
+        codigoValidacion
+      });
       await ticketsAPI.reclamar(numero, payload);
       toast.current.show({
         severity: 'success',
@@ -77,6 +92,19 @@ const ClaimPrizePage = () => {
         </label>
 
         <label>
+          Código de verificación del boleto *
+          <InputText
+            value={form.codigoValidacion}
+            onChange={(e) => updateField('codigoValidacion', e.target.value.toUpperCase())}
+            required
+            maxLength={12}
+            autoComplete="off"
+            placeholder="Hasta 12 caracteres"
+          />
+          <small>Si el codigo no es valido, no se podra reclamar el premio.</small>
+        </label>
+
+        <label>
           Direccion de envio
           <InputTextarea
             rows={3}
@@ -104,4 +132,3 @@ const ClaimPrizePage = () => {
 };
 
 export default ClaimPrizePage;
-

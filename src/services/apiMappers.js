@@ -55,9 +55,9 @@ export const prepareClaimData = (claimData) =>
   buildClaimFormData({
     nombre: claimData.nombre,
     contacto: claimData.contacto,
+    codigoValidacion: claimData.codigoValidacion,
     direccionEnvio: claimData.direccionEnvio || claimData.direccion,
     comprobante: claimData.comprobante
   });
 
 export { mapPremio };
-

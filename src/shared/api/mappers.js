@@ -45,10 +45,11 @@ export const mapListaNumerosPremiados = (items) => {
   return items.map(mapNumeroPremiado);
 };
 
-export const buildClaimFormData = ({ nombre, contacto, direccionEnvio, comprobante }) => {
+export const buildClaimFormData = ({ nombre, contacto, codigoValidacion, direccionEnvio, comprobante }) => {
   const formData = new FormData();
   formData.append('nombre', nombre);
   formData.append('contacto', contacto);
+  formData.append('codigoValidacion', codigoValidacion.trim().slice(-5).toUpperCase());
 
   if (direccionEnvio) {
     formData.append('direccionEnvio', direccionEnvio);
@@ -60,4 +61,3 @@ export const buildClaimFormData = ({ nombre, contacto, direccionEnvio, comproban
 
   return formData;
 };
-
