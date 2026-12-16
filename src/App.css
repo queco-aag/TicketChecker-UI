@@ -34,6 +34,24 @@ a {
   padding: 1.5rem 1rem 2rem;
 }
 
+.public-language-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+.public-language-selector select {
+  min-width: 125px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--brand-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand-text);
+  font: inherit;
+}
+
 .app-header {
   display: flex;
   justify-content: space-between;
@@ -554,6 +572,18 @@ a {
 
 .admin-access-btn:hover {
   background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.home-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.home-header .public-language-selector {
+  justify-content: flex-end;
+  color: white;
 }
 
 .hero-section {

@@ -7,12 +7,15 @@ import { Dialog } from 'primereact/dialog';
 import { Password } from 'primereact/password';
 import { Toast } from 'primereact/toast';
 import { Divider } from 'primereact/divider';
+import { PublicLanguageSelector } from '../../shared/i18n/PublicI18n';
 import { ticketsAPI, authAPI, publicConfigAPI, publicPrizesAPI } from '../../shared/api/client';
 import { saveSession } from '../../shared/auth/authStorage';
+import { usePublicI18n } from '../../shared/i18n/usePublicI18n';
 import papeletaImage from '../../assets/papeleta.jpeg';
 import aspadifLogo from '../../assets/aspadif.jpg';
 
 const HomePage = () => {
+  const { t } = usePublicI18n();
   const toast = useRef(null);
   const navigate = useNavigate();
   const [numero, setNumero] = useState('');
@@ -49,11 +52,12 @@ const HomePage = () => {
     let active = true;
     const cargarPremios = async () => {
       setPrizesLoading(true);
-      setPrizesError('');
+      setPrizesError(false);
       try {
         const { data } = await publicPrizesAPI.listar();
         if (!Array.isArray(data?.premios)) {
-          throw new Error('No se pudo cargar el listado de premios.');
+          if (active) setPrizesError(true);
+          return;
         }
         if (active) {
           setPublicPrizes(data.premios);
@@ -61,8 +65,8 @@ const HomePage = () => {
             setActiveYear(data.activeYear);
           }
         }
-      } catch (error) {
-        if (active) setPrizesError(error.message);
+      } catch {
+        if (active) setPrizesError(true);
       } finally {
         if (active) setPrizesLoading(false);
       }
@@ -78,8 +82,8 @@ const HomePage = () => {
     if (!numero.trim()) {
       toast.current.show({
         severity: 'warn',
-        summary: 'Dato requerido',
-        detail: 'Por favor, introduce un número de papeleta.',
+        summary: t('home.requiredData'),
+        detail: t('home.enterNumber'),
         life: 3000
       });
       return;
@@ -95,16 +99,16 @@ const HomePage = () => {
       } else {
         toast.current.show({
           severity: 'info',
-          summary: 'Sin premio',
-          detail: data.mensaje || 'Este número no está premiado.',
+          summary: t('home.noPrizeSummary'),
+          detail: t('home.noPrizeMessage'),
           life: 5000
         });
       }
-    } catch (error) {
+    } catch {
       toast.current.show({
         severity: 'error',
-        summary: 'Error de verificación',
-        detail: error.message,
+        summary: t('home.verificationError'),
+        detail: t('home.verificationFailed'),
         life: 4000
       });
     } finally {
@@ -116,8 +120,8 @@ const HomePage = () => {
     if (!username.trim() || !password.trim()) {
       toast.current.show({
         severity: 'warn',
-        summary: 'Datos incompletos',
-        detail: 'Usuario y contraseña son obligatorios.',
+        summary: t('home.incompleteData'),
+        detail: t('home.usernamePasswordRequired'),
         life: 3000
       });
       return;
@@ -153,8 +157,8 @@ const HomePage = () => {
         console.error('Estructura recibida:', data);
         toast.current.show({
           severity: 'error',
-          summary: 'Error de autenticación',
-          detail: 'No se recibió token de autenticación del servidor',
+          summary: t('home.authError'),
+          detail: t('home.missingToken'),
           life: 4000
         });
         return;
@@ -170,8 +174,8 @@ const HomePage = () => {
 
       toast.current.show({
         severity: 'success',
-        summary: 'Acceso concedido',
-        detail: `Bienvenido, ${userData.fullName || userData.username}`,
+        summary: t('home.accessGranted'),
+        detail: t('home.welcome', { name: userData.fullName || userData.username }),
         life: 2000
       });
 
@@ -182,8 +186,8 @@ const HomePage = () => {
       console.error('❌ Error en login:', error);
       toast.current.show({
         severity: 'error',
-        summary: 'Acceso denegado',
-        detail: error.message,
+        summary: t('home.accessDenied'),
+        detail: t('home.loginFailed'),
         life: 4000
       });
     } finally {
@@ -202,16 +206,19 @@ const HomePage = () => {
             <img src={aspadifLogo} alt="ASPADIF" className="aspadif-logo-image" />
             <h1>ASPADIF</h1>
           </div>
-          <p className="tagline">Sorteo Solidario</p>
+          <p className="tagline">{t('home.tagline')}</p>
         </div>
 
-        <Button
-          label="Login"
-          icon="pi pi-sign-in"
-          outlined
-          onClick={() => setShowLoginDialog(true)}
-          className="admin-access-btn"
-        />
+        <div className="home-header-actions">
+          <Button
+            label={t('home.adminLogin')}
+            icon="pi pi-sign-in"
+            outlined
+            onClick={() => setShowLoginDialog(true)}
+            className="admin-access-btn"
+          />
+          <PublicLanguageSelector />
+        </div>
       </div>
 
       {/* Hero section con imagen de décimo */}
@@ -219,7 +226,7 @@ const HomePage = () => {
         <div className="decimo-display">
           <img
             src={papeletaImage}
-            alt="Papeleta del sorteo ASPADIF"
+            alt={t('home.heroAlt')}
             className="decimo-image"
           />
         </div>
@@ -229,9 +236,9 @@ const HomePage = () => {
         {/* Buscador principal */}
         <Card className="search-card">
           <div className="search-content">
-            <h2>¿Tienes premio?</h2>
+            <h2>{t('home.searchTitle')}</h2>
             <p className="search-subtitle">
-              Introduce el número de tu papeleta para verificar si has sido premiado en el concurso activo
+              {t('home.searchSubtitle')}
             </p>
 
             <div className="search-input-group">
@@ -241,13 +248,13 @@ const HomePage = () => {
                   value={numero}
                   onChange={(e) => setNumero(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && verificarNumero()}
-                  placeholder="Introduce tu número (ej: 12345)"
+                  placeholder={t('home.numberPlaceholder')}
                   disabled={loading}
                   className="search-input"
                 />
               </span>
               <Button
-                label="Consultar Premio"
+                label={t('home.checkPrize')}
                 icon="pi pi-search"
                 onClick={verificarNumero}
                 loading={loading}
@@ -260,7 +267,7 @@ const HomePage = () => {
 
         <div className="public-prizes-action">
           <Button
-            label={`Ver premios del sorteo ${activeYear}`}
+            label={t('home.prizesButton', { year: activeYear })}
             icon="pi pi-gift"
             outlined
             onClick={() => setShowPrizesDialog(true)}
@@ -269,7 +276,7 @@ const HomePage = () => {
       </div>
 
       <Dialog
-        header={`Premios del sorteo ${activeYear}`}
+        header={t('home.prizesTitle', { year: activeYear })}
         visible={showPrizesDialog}
         style={{ width: 'min(1000px, 94vw)' }}
         breakpoints={{ '960px': '95vw', '640px': '100vw' }}
@@ -278,24 +285,24 @@ const HomePage = () => {
       >
         <div className="public-prizes-dialog">
           <p className="public-prizes-intro">
-            Consulta los premios, su estado de envío y si ya tienen un número asignado.
+            {t('home.prizesIntro')}
           </p>
 
           {prizesLoading && (
             <div className="public-prizes-message" role="status">
               <i className="pi pi-spin pi-spinner" aria-hidden="true" />
-              Cargando premios...
+              {t('home.loadingPrizes')}
             </div>
           )}
           {prizesError && (
             <div className="public-prizes-message public-prizes-error" role="alert">
               <i className="pi pi-exclamation-triangle" aria-hidden="true" />
-              {prizesError}
+              {t('home.prizeLoadError')}
             </div>
           )}
           {!prizesLoading && !prizesError && publicPrizes.length === 0 && (
             <div className="public-prizes-message">
-              Todavía no hay premios publicados para este sorteo.
+              {t('home.noPrizes')}
             </div>
           )}
           {!prizesLoading && !prizesError && publicPrizes.length > 0 && (
@@ -310,7 +317,7 @@ const HomePage = () => {
                         loading="lazy"
                       />
                     ) : (
-                      <i className="pi pi-image" aria-label="Sin imagen" />
+                      <i className="pi pi-image" aria-label={t('home.noImage')} />
                     )}
                   </div>
                   <div className="public-prize-content">
@@ -319,15 +326,15 @@ const HomePage = () => {
                     <div className="public-prize-statuses">
                       <span className={`public-prize-status ${prize.enviado ? 'is-sent' : 'is-not-sent'}`}>
                         <i className={`pi ${prize.enviado ? 'pi-check-circle' : 'pi-clock'}`} aria-hidden="true" />
-                        {prize.enviado ? 'Enviado' : 'No enviado'}
+                        {prize.enviado ? t('home.sent') : t('home.notSent')}
                       </span>
                       <span className={`public-prize-status ${prize.tieneNumero && prize.pendienteReclamar ? 'is-pending' : ''}`}>
                         <i className="pi pi-ticket" aria-hidden="true" />
                         {!prize.tieneNumero
-                          ? 'Pendiente de sorteo'
+                          ? t('home.drawingPending')
                           : prize.pendienteReclamar
-                            ? 'Pendiente de reclamar'
-                            : 'Reclamado'}
+                            ? t('home.claimPending')
+                            : t('home.claimed')}
                       </span>
                     </div>
                   </div>
@@ -340,7 +347,7 @@ const HomePage = () => {
 
       {/* Dialog de Login Admin */}
       <Dialog
-        header="Acceso Administrativo"
+        header={t('home.loginTitle')}
         visible={showLoginDialog}
         style={{ width: '450px' }}
         onHide={() => {
@@ -352,24 +359,24 @@ const HomePage = () => {
       >
         <div className="login-dialog-content">
           <p className="login-dialog-description">
-            Accede con tus credenciales de administrador para gestionar premios y números.
+            {t('home.loginDescription')}
           </p>
 
           <div className="login-form">
             <div className="field">
-              <label htmlFor="username">Usuario</label>
+              <label htmlFor="username">{t('home.username')}</label>
               <InputText
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                placeholder="Nombre de usuario"
+                placeholder={t('home.usernamePlaceholder')}
                 autoComplete="username"
               />
             </div>
 
             <div className="field">
-              <label htmlFor="password">Contraseña</label>
+              <label htmlFor="password">{t('home.password')}</label>
               <Password
                 id="password"
                 value={password}
@@ -377,14 +384,14 @@ const HomePage = () => {
                 onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                 feedback={false}
                 toggleMask
-                placeholder="Contraseña"
+                placeholder={t('home.password')}
                 autoComplete="current-password"
               />
             </div>
 
             <div className="login-actions">
               <Button
-                label="Iniciar Sesión"
+                label={t('home.loginButton')}
                 icon="pi pi-sign-in"
                 onClick={handleLogin}
                 loading={loginLoading}
