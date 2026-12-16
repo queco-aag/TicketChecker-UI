@@ -202,9 +202,10 @@ const NumberPrizeMatchingPage = () => {
     }
   };
 
-  const fechaTemplate = (rowData, field) => {
-    if (!rowData[field]) return <span className="text-muted">-</span>;
-    const fecha = new Date(rowData[field]);
+  const fechaReclamacionTemplate = (rowData) => {
+    const fechaReclamacion = rowData.reclamado && rowData.premiado?.fechaReclamacion;
+    if (!fechaReclamacion) return <span className="text-muted">-</span>;
+    const fecha = new Date(fechaReclamacion);
     return fecha.toLocaleDateString('es-ES', {
       year: 'numeric',
       month: '2-digit',
@@ -351,13 +352,6 @@ const NumberPrizeMatchingPage = () => {
             style={{ width: '90px' }}
           />
           <Column
-            field="fechaAsignacion"
-            header="Fecha Asignación"
-            body={(rowData) => fechaTemplate(rowData, 'fechaAsignacion')}
-            sortable
-            style={{ width: '150px' }}
-          />
-          <Column
             field="nombreReclamante"
             header="Reclamante"
             body={reclamanteTemplate}
@@ -367,9 +361,9 @@ const NumberPrizeMatchingPage = () => {
             style={{ width: '180px' }}
           />
           <Column
-            field="fechaReclamacion"
+            field="premiado.fechaReclamacion"
             header="Fecha Reclamación"
-            body={(rowData) => fechaTemplate(rowData, 'fechaReclamacion')}
+            body={fechaReclamacionTemplate}
             sortable
             style={{ width: '150px' }}
           />
@@ -481,4 +475,3 @@ const NumberPrizeMatchingPage = () => {
 };
 
 export default NumberPrizeMatchingPage;
-

@@ -3,7 +3,7 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Tag } from 'primereact/tag';
 
-const ClaimsTable = ({ title, data, loading, showShipAction = false, onShip = null }) => {
+const ClaimsTable = ({ title, data, loading, showShipAction = false, onShip = null, onRowClick = null }) => {
   const premioBody = (row) => row.premio?.nombre || '-';
   const personaBody = (row) => row.premiado?.nombre || '-';
   const contactoBody = (row) => row.premiado?.contacto || '-';
@@ -33,7 +33,16 @@ const ClaimsTable = ({ title, data, loading, showShipAction = false, onShip = nu
         <h2>{title}</h2>
         <span className="table-page-count">{data.length} registros</span>
       </div>
-      <DataTable value={data} loading={loading} paginator rows={10} emptyMessage="Sin datos para mostrar." size="small">
+      <DataTable
+        value={data}
+        loading={loading}
+        paginator
+        rows={10}
+        emptyMessage="Sin datos para mostrar."
+        size="small"
+        onRowClick={onRowClick || undefined}
+        rowClassName={onRowClick ? () => 'cursor-pointer' : undefined}
+      >
         <Column field="numero" header="Numero" sortable />
         <Column body={premioBody} header="Premio" />
         <Column body={personaBody} header="Ganador" />
@@ -46,4 +55,3 @@ const ClaimsTable = ({ title, data, loading, showShipAction = false, onShip = nu
 };
 
 export default ClaimsTable;
-

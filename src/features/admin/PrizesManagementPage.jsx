@@ -10,7 +10,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Toast } from 'primereact/toast';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { Image } from 'primereact/image';
-import { rewardsAPI, clavesAPI } from '../../shared/api/client';
+import { rewardsAPI, clavesAPI, emparejamientosAPI } from '../../shared/api/client';
 import { getImageUrl } from '../../shared/utils/imageUtils';
 
 const PrizesManagementPage = () => {
@@ -19,6 +19,10 @@ const PrizesManagementPage = () => {
   const [claves, setClaves] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
+  const [showAssignDialog, setShowAssignDialog] = useState(false);
+  const [numeroToAssign, setNumeroToAssign] = useState('');
+  const [assigning, setAssigning] = useState(false);
+  const [premioToAssign, setPremioToAssign] = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({
     nombre: '',
@@ -233,6 +237,48 @@ const PrizesManagementPage = () => {
     }
   };
 
+  const openAssignDialog = (premio) => {
+    setPremioToAssign(premio);
+    setNumeroToAssign('');
+    setShowAssignDialog(true);
+  };
+
+  const handleAssignNumber = async (event) => {
+    event.preventDefault();
+    const numero = numeroToAssign.trim();
+    if (!/^\d+$/.test(numero)) {
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Número no válido',
+        detail: 'Introduce un número compuesto únicamente por dígitos.',
+        life: 3000
+      });
+      return;
+    }
+
+    setAssigning(true);
+    try {
+      await emparejamientosAPI.asignar({ numero, premioId: premioToAssign.id });
+      toast.current.show({
+        severity: 'success',
+        summary: 'Número asignado',
+        detail: `El número ${numero} se ha asignado al premio "${premioToAssign.nombre}".`,
+        life: 3000
+      });
+      setShowAssignDialog(false);
+      setNumeroToAssign('');
+    } catch (error) {
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error al asignar el número',
+        detail: error.message,
+        life: 4000
+      });
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   const imageTemplate = (rowData) => {
     const imageUrl = getImageUrl(rowData.rutaFoto);
 
@@ -261,6 +307,13 @@ const PrizesManagementPage = () => {
   const actionsTemplate = (rowData) => {
     return (
       <div className="table-actions">
+        <Button
+          icon="pi pi-link"
+          rounded
+          text
+          onClick={() => openAssignDialog(rowData)}
+          tooltip="Asignar número"
+        />
         <Button
           icon="pi pi-pencil"
           rounded
@@ -426,9 +479,46 @@ const PrizesManagementPage = () => {
           </div>
         </div>
       </Dialog>
+
+      <Dialog
+        header={`Asignar número a "${premioToAssign?.nombre || ''}"`}
+        visible={showAssignDialog}
+        style={{ width: '450px' }}
+        onHide={() => !assigning && setShowAssignDialog(false)}
+        modal
+      >
+        <form className="dialog-form" onSubmit={handleAssignNumber}>
+          <div className="field">
+            <label htmlFor="numeroPremio">Número de lotería *</label>
+            <InputText
+              id="numeroPremio"
+              value={numeroToAssign}
+              onChange={(event) => setNumeroToAssign(event.target.value)}
+              placeholder="Ej: 12345"
+              autoFocus
+              disabled={assigning}
+            />
+            <small>Introduce solo dígitos numéricos.</small>
+          </div>
+          <div className="dialog-actions">
+            <Button
+              type="button"
+              label="Cancelar"
+              outlined
+              onClick={() => setShowAssignDialog(false)}
+              disabled={assigning}
+            />
+            <Button
+              type="submit"
+              label="Asignar"
+              icon="pi pi-check"
+              loading={assigning}
+            />
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 };
 
 export default PrizesManagementPage;
-

@@ -16,19 +16,23 @@ export const mapVerificationResponse = (apiResponse, numero) => ({
 
 export const mapPremio = (premio) => ({
   id: premio?.id,
+  anio: premio?.anio,
   nombre: premio?.nombre,
   descripcion: premio?.descripcion,
-  urlFoto: premio?.urlFoto,
+  rutaFoto: premio?.rutaFoto,
+  urlFoto: premio?.urlFoto || premio?.rutaFoto,
   enviado: Boolean(premio?.enviado)
 });
 
 export const mapNumeroPremiado = (numeroPremiado) => ({
   id: numeroPremiado?.id,
   numero: numeroPremiado?.numero,
+  anio: numeroPremiado?.anio,
   reclamado: Boolean(numeroPremiado?.reclamado),
   premio: numeroPremiado?.premio ? mapPremio(numeroPremiado.premio) : null,
   premiado: numeroPremiado?.premiado
     ? {
+        id: numeroPremiado.premiado.id,
         nombre: numeroPremiado.premiado.nombre,
         contacto: numeroPremiado.premiado.contacto,
         direccionEnvio: numeroPremiado.premiado.direccionEnvio,
