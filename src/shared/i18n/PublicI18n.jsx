@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Dropdown } from 'primereact/dropdown';
 import { PublicI18nContext } from './PublicI18nContext';
 import { usePublicI18n } from './usePublicI18n';
 
 const LANGUAGE_STORAGE_KEY = 'ticketchecker.public.language';
-const supportedLanguages = ['es', 'en', 'fr', 'it', 'pt'];
+const supportedLanguages = ['es', 'en', 'fr', 'it', 'pt', 'ca'];
+const languageOptions = [
+  { code: 'es', label: 'Español', flag: '🇪🇸' },
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
+  { code: 'pt', label: 'Português', flag: '🇵🇹' },
+  { code: 'ca', label: 'Català', flag: 'ca' }
+];
 
 const translations = {
   es: {
@@ -495,6 +504,104 @@ const translations = {
       verificationFailed: 'Não foi possível verificar o número. Tente novamente.',
       completed: 'Consulta concluída.'
     }
+  },
+  ca: {
+    language: 'Idioma',
+    home: {
+      tagline: 'Sorteig solidari',
+      adminLogin: 'Accés d’administració',
+      heroAlt: 'Butlleta del sorteig ASPADIF',
+      searchTitle: 'Tens premi?',
+      searchSubtitle: 'Introdueix el número de la teva butlleta per comprovar si ha estat premiada en el sorteig actiu.',
+      numberPlaceholder: 'Introdueix el número (p. ex.: 12345)',
+      checkPrize: 'Consultar premi',
+      prizesButton: 'Veure els premis del sorteig {year}',
+      prizesTitle: 'Premis del sorteig {year}',
+      prizesIntro: 'Consulta els premis, l’estat de l’enviament i si ja tenen un número assignat.',
+      loadingPrizes: 'Carregant els premis...',
+      prizeLoadError: 'No s’ha pogut carregar la llista de premis.',
+      noPrizes: 'Encara no s’han publicat premis per a aquest sorteig.',
+      noImage: 'Sense imatge',
+      sent: 'Enviat',
+      notSent: 'No enviat',
+      drawingPending: 'Pendent del sorteig',
+      claimPending: 'Pendent de reclamar',
+      claimed: 'Reclamat',
+      loginTitle: 'Accés d’administració',
+      loginDescription: 'Accedeix amb les teves credencials d’administració per gestionar premis i números.',
+      username: 'Nom d’usuari',
+      usernamePlaceholder: 'Nom d’usuari',
+      password: 'Contrasenya',
+      loginButton: 'Inicia la sessió',
+      noPrizeSummary: 'Sense premi',
+      noPrizeMessage: 'Aquest número no té premi.',
+      requiredData: 'Dada obligatòria',
+      enterNumber: 'Introdueix un número de butlleta.',
+      verificationError: 'Error de verificació',
+      verificationFailed: 'No s’ha pogut verificar el número. Torna-ho a provar.',
+      incompleteData: 'Dades incompletes',
+      usernamePasswordRequired: 'El nom d’usuari i la contrasenya són obligatoris.',
+      authError: 'Error d’autenticació',
+      missingToken: 'El servidor no ha retornat cap testimoni d’autenticació.',
+      accessGranted: 'Accés concedit',
+      welcome: 'Et donem la benvinguda, {name}',
+      accessDenied: 'Accés denegat',
+      loginFailed: 'No s’ha pogut iniciar la sessió. Comprova les credencials i torna-ho a provar.'
+    },
+    result: {
+      unavailable: 'Resultat no disponible',
+      notFound: 'No s’ha trobat informació del número consultat.',
+      backHome: 'Torna a l’inici',
+      newCheck: 'Nova consulta',
+      ticketResult: 'Resultat de la butlleta {number}',
+      title: 'Resultat de la verificació',
+      winner: 'PREMIAT!',
+      noPrize: 'Sense premi',
+      number: 'Número consultat:',
+      winnerMessage: 'Felicitats! Aquest número té premi.',
+      claimedMessage: 'Aquest premi ja s’ha reclamat.',
+      prize: 'El teu premi',
+      claimPrompt: 'Per rebre el premi, completa el procés de reclamació.',
+      claimNow: 'Reclama el premi ara',
+      alreadyClaimed: 'Aquest premi ja s’ha reclamat',
+      noPrizeDetails: 'Aquest número no té cap premi assignat en el sorteig actual.',
+      checkAnother: 'Consulta un altre número'
+    },
+    claim: {
+      title: 'Reclama la butlleta {number}',
+      subtitle: 'Introdueix les teves dades per gestionar l’enviament.',
+      name: 'Nom complet *',
+      contact: 'Contacte *',
+      validationCode: 'Codi de verificació de la butlleta *',
+      codePlaceholder: 'Fins a 12 caràcters',
+      codeHint: 'Si el codi no és vàlid, no es podrà reclamar el premi.',
+      invalidCode: 'El codi no correspon a aquesta butlleta. Comprova el codi imprès i torna-ho a provar.',
+      alreadyClaimed: 'Aquest premi ja s’ha reclamat.',
+      notFound: 'No s’ha trobat cap premi assignat a aquest número.',
+      requestFailed: 'No s’ha pogut enviar la reclamació. Torna-ho a provar.',
+      address: 'Adreça d’enviament',
+      proof: 'Justificant (opcional)',
+      cancel: 'Cancel·la',
+      submit: 'Envia la reclamació',
+      requiredFields: 'Camps obligatoris',
+      nameContactRequired: 'El nom i el contacte són obligatoris.',
+      requiredCode: 'Codi obligatori',
+      codeLength: 'Introdueix entre 5 i 12 caràcters del codi imprès a la butlleta.',
+      sentTitle: 'Reclamació enviada',
+      sentMessage: 'Hem rebut la teva sol·licitud del premi.',
+      submitError: 'No s’ha pogut enviar'
+    },
+    verify: {
+      title: 'Verifica la butlleta',
+      subtitle: 'Comprova si el teu número té premi.',
+      numberPlaceholder: 'Exemple: 12345',
+      check: 'Verifica',
+      requiredData: 'Dada obligatòria',
+      enterNumber: 'Introdueix un número de butlleta.',
+      error: 'Error de verificació',
+      verificationFailed: 'No s’ha pogut verificar el número. Torna-ho a provar.',
+      completed: 'Consulta completada.'
+    }
   }
 };
 
@@ -525,20 +632,38 @@ export const PublicI18nProvider = ({ children }) => {
 export const PublicLanguageSelector = () => {
   const { language, setLanguage, t } = usePublicI18n();
 
+  const renderFlag = (option) => (
+    option.flag === 'ca' ? (
+      <svg className="public-language-flag" viewBox="0 0 18 12" aria-hidden="true">
+        <rect width="18" height="12" fill="#f5c400" />
+        <path d="M0 1.2h18M0 3.6h18M0 8.4h18M0 10.8h18" stroke="#c8102e" strokeWidth="1.2" />
+      </svg>
+    ) : (
+      <span className="public-language-flag" aria-hidden="true">{option.flag}</span>
+    )
+  );
+  const renderLanguageOption = (option) => (
+    <span className="public-language-option">
+      {renderFlag(option)}
+      <span>{option.label}</span>
+    </span>
+  );
+
   return (
     <div className="public-language-selector">
       <label htmlFor="public-language">{t('language')}</label>
-      <select
-        id="public-language"
+      <Dropdown
+        inputId="public-language"
         value={language}
-        onChange={(event) => setLanguage(event.target.value)}
-      >
-        <option value="es">🇪🇸 Español</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="it">🇮🇹 Italiano</option>
-        <option value="pt">🇵🇹 Português</option>
-      </select>
+        options={languageOptions}
+        optionLabel="label"
+        optionValue="code"
+        onChange={(event) => setLanguage(event.value)}
+        itemTemplate={renderLanguageOption}
+        valueTemplate={(option) => option ? renderLanguageOption(option) : null}
+        className="public-language-dropdown"
+        aria-label={t('language')}
+      />
     </div>
   );
 };

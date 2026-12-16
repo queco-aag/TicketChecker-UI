@@ -42,9 +42,37 @@ a {
   font-size: 0.9rem;
 }
 
-.public-language-selector select {
-  min-width: 125px;
+.public-language-selector .public-language-dropdown {
+  min-width: 150px;
+}
+
+.public-language-selector .p-dropdown-label {
   padding: 0.45rem 0.65rem;
+}
+
+.public-language-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.public-language-flag {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0.85rem;
+  flex: 0 0 auto;
+  line-height: 1;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.public-language-flag:not(svg) {
+  width: auto;
+  height: auto;
+  font-size: 1rem;
+}
+
+.public-language-selector .p-dropdown {
   border: 1px solid var(--brand-border);
   border-radius: 8px;
   background: var(--surface);
