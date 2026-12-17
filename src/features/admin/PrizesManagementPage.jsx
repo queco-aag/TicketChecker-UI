@@ -16,6 +16,7 @@ import { getImageUrl } from '../../shared/utils/imageUtils';
 const PrizesManagementPage = () => {
   const toast = useRef(null);
   const [premios, setPremios] = useState([]);
+  const [premiosConNumero, setPremiosConNumero] = useState(null);
   const [claves, setClaves] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
@@ -86,9 +87,38 @@ const PrizesManagementPage = () => {
     }
   };
 
+  const loadPremiosConNumero = async () => {
+    try {
+      const response = await emparejamientosAPI.listar();
+      const emparejamientos = response.data?.numerosPremiados ||
+        response.data?.emparejamientos ||
+        (Array.isArray(response.data) ? response.data : null);
+
+      if (!Array.isArray(emparejamientos)) {
+        throw new Error('La respuesta de números asignados no tiene un formato válido.');
+      }
+
+      setPremiosConNumero(new Set(
+        emparejamientos
+          .map((emparejamiento) => emparejamiento.premio?.id ?? emparejamiento.premioId)
+          .filter((premioId) => premioId != null)
+          .map(String)
+      ));
+    } catch (error) {
+      setPremiosConNumero(null);
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error al cargar números asignados',
+        detail: error.message,
+        life: 4000
+      });
+    }
+  };
+
   useEffect(() => {
     loadPremios();
     loadClaves();
+    loadPremiosConNumero();
   }, []);
 
   const openNewDialog = () => {
@@ -265,6 +295,9 @@ const PrizesManagementPage = () => {
         detail: `El número ${numero} se ha asignado al premio "${premioToAssign.nombre}".`,
         life: 3000
       });
+      setPremiosConNumero((current) => current === null
+        ? null
+        : new Set(current).add(String(premioToAssign.id)));
       setShowAssignDialog(false);
       setNumeroToAssign('');
     } catch (error) {
@@ -311,6 +344,7 @@ const PrizesManagementPage = () => {
           icon="pi pi-link"
           rounded
           text
+          disabled={premiosConNumero === null || premiosConNumero.has(String(rowData.id))}
           onClick={() => openAssignDialog(rowData)}
           tooltip="Asignar número"
         />
