@@ -34,6 +34,52 @@ a {
   padding: 1.5rem 1rem 2rem;
 }
 
+.public-language-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+.public-language-selector .public-language-dropdown {
+  min-width: 150px;
+}
+
+.public-language-selector .p-dropdown-label {
+  padding: 0.45rem 0.65rem;
+}
+
+.public-language-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.public-language-flag {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0.85rem;
+  flex: 0 0 auto;
+  line-height: 1;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.public-language-flag:not(svg) {
+  width: auto;
+  height: auto;
+  font-size: 1rem;
+}
+
+.public-language-selector .p-dropdown {
+  border: 1px solid var(--brand-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand-text);
+  font: inherit;
+}
+
 .app-header {
   display: flex;
   justify-content: space-between;
@@ -554,6 +600,18 @@ a {
 
 .admin-access-btn:hover {
   background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.home-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.home-header .public-language-selector {
+  justify-content: flex-end;
+  color: white;
 }
 
 .hero-section {

@@ -7,8 +7,10 @@ import { Tag } from 'primereact/tag';
 import { Toast } from 'primereact/toast';
 import { ticketsAPI } from '../../shared/api/client';
 import { mapVerificationResponse } from '../../shared/api/mappers';
+import { usePublicI18n } from '../../shared/i18n/usePublicI18n';
 
 const VerifyTicketPage = () => {
+  const { t } = usePublicI18n();
   const toast = useRef(null);
   const [numero, setNumero] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,8 +20,8 @@ const VerifyTicketPage = () => {
     if (!numero.trim()) {
       toast.current.show({
         severity: 'warn',
-        summary: 'Dato requerido',
-        detail: 'Introduce un numero de ticket.',
+        summary: t('verify.requiredData'),
+        detail: t('verify.enterNumber'),
         life: 3000
       });
       return;
@@ -32,11 +34,11 @@ const VerifyTicketPage = () => {
       const { data } = await ticketsAPI.verificar(numero.trim());
       const mapped = mapVerificationResponse(data, numero.trim());
       setResultado(mapped);
-    } catch (error) {
+    } catch {
       toast.current.show({
         severity: 'error',
-        summary: 'Error de verificacion',
-        detail: error.message,
+        summary: t('verify.error'),
+        detail: t('verify.verificationFailed'),
         life: 4000
       });
     } finally {
@@ -45,7 +47,7 @@ const VerifyTicketPage = () => {
   };
 
   return (
-    <Card className="page-card" title="Verificar ticket" subTitle="Consulta si tu numero tiene premio.">
+    <Card className="page-card" title={t('verify.title')} subTitle={t('verify.subtitle')}>
       <Toast ref={toast} />
 
       <div className="form-grid">
@@ -53,11 +55,11 @@ const VerifyTicketPage = () => {
           value={numero}
           onChange={(event) => setNumero(event.target.value)}
           onKeyDown={(event) => event.key === 'Enter' && verificar()}
-          placeholder="Ejemplo: 12345"
+          placeholder={t('verify.numberPlaceholder')}
           disabled={loading}
         />
         <Button
-          label="Verificar"
+          label={t('verify.check')}
           icon="pi pi-search"
           onClick={verificar}
           loading={loading}
@@ -67,14 +69,20 @@ const VerifyTicketPage = () => {
       {resultado && (
         <section className="result-box">
           <div className="result-head">
-            <h3>Resultado para el ticket {resultado.numero}</h3>
+            <h3>{t('result.ticketResult', { number: resultado.numero })}</h3>
             <Tag
               value={resultado.premiado ? 'Premiado' : 'No premiado'}
               severity={resultado.premiado ? 'success' : 'danger'}
             />
           </div>
 
-          <p>{resultado.mensaje || 'Consulta completada.'}</p>
+          <p>
+            {resultado.reclamado
+              ? t('result.claimedMessage')
+              : resultado.premiado
+                ? t('result.winnerMessage')
+                : t('result.noPrizeDetails')}
+          </p>
 
           {resultado.premio && (
             <div className="reward-box">
@@ -85,10 +93,10 @@ const VerifyTicketPage = () => {
               )}
               {!resultado.reclamado ? (
                 <Link to={`/reclamar/${resultado.numero}`}>
-                  <Button label="Reclamar premio" icon="pi pi-gift" className="p-button-success" />
+                <Button label={t('result.claimNow')} icon="pi pi-gift" className="p-button-success" />
                 </Link>
               ) : (
-                <Tag value="Este premio ya fue reclamado" severity="warning" />
+                <Tag value={t('result.alreadyClaimed')} severity="warning" />
               )}
             </div>
           )}
@@ -99,4 +107,3 @@ const VerifyTicketPage = () => {
 };
 
 export default VerifyTicketPage;
-
